@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="USD TRY">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>USD ↔ TRY</title>
+<style>
+  :root {
+    --bg: #0e1013;
+    --card: #181a1f;
+    --pill: #23262d;
+    --text: #ffffff;
+    --muted: #9ca3af;
+    --green: #4ade80;
+    --red: #ef4444;
+    --blue: #2563eb;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
+    min-height: 100vh;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+  .refresh-btn {
+    background: var(--pill);
+    border: none;
+    color: #cbd5e1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .refresh-btn:active { opacity: 0.7; }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .hero-top .card-label { margin-bottom: 0; }
+
+  .badge {
+    background: rgba(74, 222, 128, 0.16);
+    color: var(--green);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge.down {
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--red);
+  }
+
+  .hero-rate {
+    font-size: 29px;
+    font-weight: 700;
+    color: var(--green);
+    text-align: center;
+    letter-spacing: -0.4px;
+  }
+  .sub-rate {
+    font-size: 15px;
+    color: #f1f5f9;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .status-text {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  .spread-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .preset-btn {
+    background: var(--pill);
+    border: none;
+    color: #f8fafc;
+    padding: 9px 4px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .preset-btn.active { background: var(--blue); }
+
+  .stepper-row {
+    display: flex;
+    align-items: center;
+    background: var(--pill);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .step-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    padding: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .step-btn:active { background: #2d313a; }
+  .spread-val {
+    color: #60a5fa;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 8px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--pill);
+    border-radius: 12px;
+    padding: 0 14px;
+    height: 52px;
+    margin-bottom: 10px;
+  }
+  .input-side-label {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .input-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+  }
+  .symbol {
+    color: #f8fafc;
+    font-size: 20px;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  input {
+    width: 115px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .chip {
+    background: var(--pill);
+    border: none;
+    color: #f8fafc;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:active { background: #2d313a; }
+
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pill);
+    font-size: 13px;
+  }
+  .history-row:last-child { border-bottom: none; }
+  .history-date { color: var(--muted); }
+  .history-val { color: #f8fafc; font-weight: 600; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>USD ↔ TRY</h1>
+    <button class="refresh-btn" onclick="fetchLiveRate()">↻ Refresh</button>
+  </div>
+
+  <div class="card">
+    <div class="hero-top">
+      <div class="card-label" id="rateModeLabel">MID-MARKET RATE</div>
+      <div class="badge" id="liveBadge">● LIVE</div>
+    </div>
+    <div class="hero-rate" id="usdToTryText">1 USD = --.--- TRY</div>
+    <div class="sub-rate" id="tryToUsdText">1 TRY = $0.---- USD</div>
+    <div class="status-text" id="statusText">Loading live market feed...</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">IRL DÖVİZ / BANK SPREAD</div>
+    <div class="spread-row">
+      <button class="preset-btn" id="btnSell" onclick="applySpread(-1.5)">Sell $ (-1.5%)</button>
+      <button class="preset-btn active" id="btnExact" onclick="applySpread(0)">Exact (0%)</button>
+      <button class="preset-btn" id="btnBuy" onclick="applySpread(1.5)">Buy $ (+1.5%)</button>
+    </div>
+    <div class="stepper-row">
+      <button class="step-btn" onclick="applySpread(spreadPct - 0.5)">−0.5%</button>
+      <span class="spread-val" id="spreadValText" style="display:none;">0%</span>
+      <button class="step-btn" onclick="applySpread(spreadPct + 0.5)">+0.5%</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">INSTANT CONVERTER</div>
+
+    <div class="input-row">
+      <span class="input-side-label">US Dollar (USD)</span>
+      <div class="input-right">
+        <span class="symbol">$</span>
+        <input id="usdInput" type="number" inputmode="decimal" value="100" oninput="onUsdInput()">
+      </div>
+    </div>
+
+    <div class="input-row">
+      <span class="input-side-label">Turkish Lira (TRY)</span>
+      <div class="input-right">
+        <span class="symbol">₺</span>
+        <input id="tryInput" type="number" inputmode="decimal" placeholder="0.00" oninput="onTryInput()">
+      </div>
+    </div>
+
+    <div class="chip-grid">
+      <button class="chip" onclick="setUsd(10)">$10</button>
+      <button class="chip" onclick="setUsd(50)">$50</button>
+      <button class="chip" onclick="setUsd(100)">$100</button>
+      <button class="chip" onclick="setTry(500)">₺500</button>
+      <button class="chip" onclick="setTry(1000)">₺1,000</button>
+      <button class="chip" onclick="setTry(5000)">₺5,000</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">RECENT DAILY CLOSES</div>
+    <div id="historyList">
+      <div class="history-row"><span class="history-date">Loading daily closes...</span></div>
+    </div>
+  </div>
+
+<script>
+  let baseRate = parseFloat(localStorage.getItem('usd_try_rate')) || 50.80;
+  let spreadPct = parseFloat(localStorage.getItem('usd_try_spread')) || 0;
+  let initialRate = null;
+  let activeSide = 'USD';
+
+  function getEffectiveRate() {
+    return baseRate * (1 + spreadPct / 100);
+  }
+
+  function renderAll(statusMsg) {
+    const eff = getEffectiveRate();
+    document.getElementById('usdToTryText').textContent = `1 USD = ${eff.toFixed(3)} TRY`;
+    document.getElementById('tryToUsdText').textContent = `1 TRY = $${(1 / eff).toFixed(4)} USD`;
+    if (statusMsg) {
+      document.getElementById('statusText').textContent = statusMsg;
+    }
+
+    document.getElementById('rateModeLabel').textContent =
+      spreadPct === 0 ? 'MID-MARKET RATE' : `IRL ADJUSTED (${spreadPct > 0 ? '+' : ''}${spreadPct}%)`;
+
+    document.getElementById('btnSell').classList.toggle('active', spreadPct === -1.5);
+    document.getElementById('btnExact').classList.toggle('active', spreadPct === 0);
+    document.getElementById('btnBuy').classList.toggle('active', spreadPct === 1.5);
+
+    const spreadValEl = document.getElementById('spreadValText');
+    if (spreadPct !== 0) {
+      spreadValEl.style.display = 'inline';
+      spreadValEl.textContent = `${spreadPct > 0 ? '+' : ''}${spreadPct}%`;
+    } else {
+      spreadValEl.style.display = 'none';
+    }
+
+    if (activeSide === 'USD') onUsdInput();
+    else onTryInput();
+  }
+
+  function onUsdInput() {
+    activeSide = 'USD';
+    const val = parseFloat(document.getElementById('usdInput').value);
+    const tryEl = document.getElementById('tryInput');
+    if (isNaN(val)) { tryEl.value = ''; return; }
+    tryEl.value = (val * getEffectiveRate()).toFixed(2);
+  }
+
+  function onTryInput() {
+    activeSide = 'TRY';
+    const val = parseFloat(document.getElementById('tryInput').value);
+    const usdEl = document.getElementById('usdInput');
+    if (isNaN(val)) { usdEl.value = ''; return; }
+    usdEl.value = (val / getEffectiveRate()).toFixed(2);
+  }
+
+  function setUsd(v) {
+    document.getElementById('usdInput').value = v;
+    onUsdInput();
+  }
+
+  function setTry(v) {
+    document.getElementById('tryInput').value = v;
+    onTryInput();
+  }
+
+  function applySpread(nextSpread) {
+    spreadPct = Math.max(-5, Math.min(5, Number(nextSpread.toFixed(1))));
+    localStorage.setItem('usd_try_spread', spreadPct);
+    renderAll();
+  }
+
+  async function fetchLiveRate() {
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    let fetched = null;
+    let source = '';
+
+    // 1. Live 24/7 market feed
+    try {
+      const res = await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=USDTTRY', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        const price = parseFloat(data.price);
+        if (price > 0) {
+          fetched = price;
+          source = `Live market feed • ${nowTime}`;
+        }
+      }
+    } catch {}
+
+    // 2. Fallback: Frankfurter daily rate
+    if (!fetched) {
+      try {
+        const res = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&quotes=TRY', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.rates?.TRY) {
+            fetched = data.rates.TRY;
+            source = `Daily reference (${data.date})`;
+          }
+        }
+      } catch {}
+    }
+
+    // 3. Fallback: ExchangeRate-API daily rate
+    if (!fetched) {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.rates?.TRY) {
+            fetched = data.rates.TRY;
+            source = 'Daily reference feed';
+          }
+        }
+      } catch {}
+    }
+
+    if (fetched) {
+      if (initialRate === null) initialRate = fetched;
+      const diff = fetched - initialRate;
+      const badge = document.getElementById('liveBadge');
+      if (Math.abs(diff) >= 0.001) {
+        badge.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(3)} TRY`;
+        badge.classList.toggle('down', diff < 0);
+      } else {
+        badge.textContent = '● LIVE';
+        badge.classList.remove('down');
+      }
+
+      baseRate = fetched;
+      localStorage.setItem('usd_try_rate', fetched);
+      renderAll(source);
+    } else {
+      renderAll('Offline • Showing last saved rate');
+    }
+  }
+
+  async function fetchHistory() {
+    try {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 10);
+      const fmt = (d) => d.toISOString().split('T')[0];
+      const res = await fetch(`https://api.frankfurter.dev/v1/${fmt(start)}..${fmt(end)}?base=USD&quotes=TRY`);
+      const data = await res.json();
+      const entries = Object.entries(data.rates).reverse().slice(0, 5);
+      document.getElementById('historyList').innerHTML = entries.map(([date, obj]) => `
+        <div class="history-row">
+          <span class="history-date">${date}</span>
+          <span class="history-val">₺${obj.TRY.toFixed(2)}</span>
+        </div>
+      `).join('');
+    } catch {
+      document.getElementById('historyList').innerHTML =
+        '<div class="history-row"><span class="history-date">History unavailable offline</span></div>';
+    }
+  }
+
+  // Auto-refresh whenever you unlock your iPhone or reopen the app
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') fetchLiveRate();
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  renderAll();
+  fetchLiveRate();
+  fetchHistory();
+</script>
+</body>
+</html>
